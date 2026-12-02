@@ -31,3 +31,9 @@
 .recipe-steps li{counter-increment:none}
 .recipe-steps li:before{content:attr(value);color:#875031}
 .recipe-steps li:nth-child(-n+9):before{content:"0" attr(value)}
+
+/* Tasting-note art fits between the card's origin label and coffee name. */
+.coffee-art .flavour-photo,.detail-art .flavour-photo{display:block;object-fit:contain;mix-blend-mode:multiply}
+.coffee-art .flavour-photo{width:83%;height:60%;margin-block-end:9px}
+.detail-art .flavour-photo{width:82%;height:75%}
+@media(max-width:760px){.coffee-art .flavour-photo{height:52%;width:94%}.art-bottom{font-size:clamp(18px,4.8vw,25px)}}
