@@ -153,5 +153,66 @@ $('#timerToggle').addEventListener('click',toggleTimer);$('#timerReset').addEven
 $('#cartItems').addEventListener('change',e=>{if(e.target.dataset.grind){cart.find(x=>x.id===e.target.dataset.grind).grind=e.target.value}if(e.target.dataset.qty){const item=cart.find(x=>x.id===e.target.dataset.qty);item.qty=Math.min(20,Math.max(1,parseInt(e.target.value)||1));e.target.value=item.qty}saveCart();updateOrderLink()});
 $('#copyRecipe').addEventListener('click',async()=>{const text=recipeText();try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();if(!ok)throw Error('copy')}notify(t('تم نسخ الوصفة','Recipe copied'))}catch{notify(t('تعذّر النسخ. يمكنك تحديد الوصفة ونسخها يدوياً.','Could not copy. Select the recipe text and copy it manually.'))}});
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
-$('#year').textContent=new Date().getFullYear();translate();
+function setupRitualCarousel(){
+ const deck=$('#ritualCarousel');
+ const stage=$('#ritualStage');
+ const slides=$$('.ritual-slide');
+ const dots=$$('[data-ritual-slide]');
+ const play=$('#ritualPlay');
+ const status=$('#ritualStatus');
+ let active=0, interval=null, touch=null;
+
+ function render(announce=false){
+  deck.setAttribute('aria-label',t('طقوس القهوة','Coffee rituals'));
+  $('#ritualPrevious').setAttribute('aria-label',t('الصورة السابقة','Previous slide'));
+  $('#ritualNext').setAttribute('aria-label',t('الصورة التالية','Next slide'));
+  play.textContent=interval?'Ⅱ':'▶';
+  play.setAttribute('aria-label',interval?t('إيقاف العرض','Pause slideshow'):t('تشغيل العرض','Play slideshow'));
+  slides.forEach((slide,i)=>{
+   if(slide.hidden!==(i!==active))slide.hidden=i!==active;
+   dots[i].setAttribute('aria-label',slide.querySelector('h2').textContent);
+   if(i===active)dots[i].setAttribute('aria-current','true');
+   else dots[i].removeAttribute('aria-current');
+  });
+  status.textContent=announce?`${active+1} / ${slides.length} · ${slides[active].querySelector('h2').textContent}`:'';
+ }
+ function stop(){
+  if(interval===null)return;
+  clearInterval(interval);
+  interval=null;
+  render();
+ }
+ function show(next,manual=true){
+  if(manual)stop();
+  active=(next+slides.length)%slides.length;
+  render(manual);
+ }
+ $('#ritualPrevious').addEventListener('click',()=>show(active-1));
+ $('#ritualNext').addEventListener('click',()=>show(active+1));
+ dots.forEach((dot,i)=>dot.addEventListener('click',()=>show(i)));
+ play.addEventListener('click',()=>{
+  if(interval!==null){stop();return}
+  interval=setInterval(()=>show(active+1,false),7000);
+  render();
+ });
+ deck.addEventListener('focusin',event=>{if(event.target!==play)stop()});
+ stage.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')stop()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ stage.addEventListener('touchstart',event=>{
+  const finger=event.touches[0];
+  touch=event.touches.length===1?[finger.clientX,finger.clientY]:null;
+ },{passive:true});
+ stage.addEventListener('touchend',event=>{
+  if(!touch)return;
+  const finger=event.changedTouches[0];
+  const dx=finger.clientX-touch[0],dy=finger.clientY-touch[1];
+  touch=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))show(active+(dx<0?1:-1)*(lang==='ar'?-1:1));
+ },{passive:true});
+ stage.addEventListener('touchcancel',()=>{touch=null});
+ $('#language').addEventListener('click',()=>render());
+ render();
+}
+
+$('#year').textContent=new Date().getFullYear();translate();setupRitualCarousel();
 
