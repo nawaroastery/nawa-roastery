@@ -43,3 +43,38 @@
 .coffee-choice span{color:var(--muted)}
 .coffee-choice-copy,.coffee-reference{font-size:12px;color:var(--muted)}
 .coffee-reference a{text-decoration:underline;text-underline-offset:3px}
+
+/* Origin controls, card markers, and detail headings share a country palette. */
+[data-origin]{--origin-accent:#493c32}
+[data-origin="ET"]{--origin-accent:#385b38}
+[data-origin="CO"]{--origin-accent:#644316}
+[data-origin="CR"]{--origin-accent:#863e46}
+[data-origin="BR"]{--origin-accent:#225b61}
+.filter-row button[data-origin]:not([data-origin="all"])::before{
+ content:"";display:inline-block;width:7px;height:7px;margin-inline-end:7px;
+ border-radius:50%;background:var(--origin-accent);vertical-align:1px
+}
+.filter-row button.active[data-origin]:not([data-origin="all"]){background:var(--origin-accent);border-color:var(--origin-accent)}
+.filter-row button.active[data-origin]::before{background:currentColor}
+.coffee-art,.detail-art{border-block-start:3px solid var(--origin-accent)}
+.origin-code{
+ position:absolute;top:13px;inset-inline-start:14px;z-index:1;
+ padding:2px 7px;border-radius:2px;color:#fff;background:var(--origin-accent);
+ font:600 11px/1.5 "DM Sans",sans-serif;letter-spacing:.08em
+}
+.detail-art{position:relative}
+.coffee-art .art-bottom{color:var(--origin-accent);font-size:clamp(26px,3vw,42px);font-weight:600;line-height:1.05;bottom:13px}
+.coffee-art .flavour-photo{height:58%;margin-block-end:17px}
+.coffee-info h3{font-family:var(--body);font-size:17px;font-weight:600;margin-bottom:5px}
+.coffee-info .coffee-origin{font-size:11px;margin-bottom:7px}
+.flavour-tags{margin-top:8px}
+.flavour-tags span{font-size:11px;font-weight:700;border-color:#a8907c}
+html[lang="en"] .flavour-tags span,html[lang="en"] .art-bottom,html[lang="en"] .detail-country{text-transform:uppercase}
+.detail-country{color:var(--origin-accent);margin-bottom:5px}
+.detail-coffee-name{margin-bottom:12px;font-size:16px}
+@media(max-width:760px){
+ .coffee-art .art-bottom{font-size:clamp(16px,4.8vw,25px);inset-inline:10px}
+ .coffee-art .flavour-photo{height:51%}
+ .coffee-info h3{font-size:14px}
+ .flavour-tags span{font-size:10px}
+}
