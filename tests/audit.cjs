@@ -18,7 +18,7 @@ for(const language of ['ar','en']){
   assert(detail.includes('flavour-photo'));checks++;
  }
  run("showDetail('excelso')");assert(el('#coffeeDetail').innerHTML.includes('1,600–1,900 m'));assert(el('#coffeeDetail').innerHTML.includes(language==='ar'?'قصب السكر':'Sugarcane'));checks++;
- run("showDetail('bombe')");assert(!el('#coffeeDetail').innerHTML.includes('undefined'));assert(el('#coffeeDetail').innerHTML.includes('flavour-bombe.webp'));checks++;
+ run("showDetail('bombe')");assert(!el('#coffeeDetail').innerHTML.includes('undefined'));assert(el('#coffeeDetail').innerHTML.includes('flavour-bombe.webp'));assert(el('#coffeeDetail').innerHTML.includes('https://kometa.coffee/en/produkt/bombe/'));run("showDetail('la-guaca')");assert(el('#coffeeDetail').innerHTML.includes('https://88graines.com/producer/la-guaca/'));checks+=2;
  run("cart=[{id:'guji',qty:2,grind:'filter'},{id:'la-guaca',qty:1,grind:'whole'}];renderCart()");const msg=decodeURIComponent(el('#sendOrder').href);assert(msg.includes('× 2'));assert(msg.includes('× 1'));assert.equal(el('#cartCount').textContent,3);checks++;
 }
 const html=fs.readFileSync(__dirname+'/../index.html','utf8');const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length);for(const m of html.matchAll(/href="#([^"]+)"/g))assert(ids.includes(m[1]));for(const m of html.matchAll(/(?:src|href)="((?:assets\/|style\.css|script\.js)[^"]*)"/g))assert(fs.existsSync(__dirname+'/../'+m[1].split('?')[0]));assert(!/\bSAMRAA?\b|سمراء/.test(html));assert(html.includes("<title>Nawa roastery</title>"));
