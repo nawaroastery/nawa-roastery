@@ -17,3 +17,17 @@
 /* Official company logo supplied by Nawa roastery. */
 .brand .official-logo{width:52px;height:52px;object-fit:contain;flex-shrink:0}.official-story{aspect-ratio:1;border-radius:4px;overflow:hidden;background:#303030}.official-story img{display:block;width:100%;height:auto;object-fit:contain}
 @media(max-width:760px){.brand .official-logo{width:42px;height:42px}}
+
+/* Brew lab controls and guided recipe. */
+.brew-controls{--control-line:#8d6b54}
+.method,.brew-controls select{border-color:var(--control-line)}
+.dose-adjust,.brew-guide,.guide-navigation{display:flex;align-items:center;gap:8px}
+.dose-adjust output{min-width:3.3ch;text-align:center;white-space:nowrap}
+.dose-adjust button,.guide-navigation button{min-width:44px;min-height:44px;padding:6px 10px;background:var(--paper);border:1px solid #8d6b54;border-radius:2px}
+.dose-adjust button{font-size:20px;line-height:1}
+.brew-guide{justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.brew-guide>.button{min-height:44px}
+.guide-navigation output{min-width:7ch;text-align:center;font-size:12px}
+.recipe-steps li{counter-increment:none}
+.recipe-steps li:before{content:attr(value);color:#875031}
+.recipe-steps li:nth-child(-n+9):before{content:"0" attr(value)}
