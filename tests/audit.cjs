@@ -10,12 +10,16 @@ for(const language of ['ar','en']){
  const r=run(`method='${m}';style='${st}';dose=${d};recipe()`);assert.equal(r.total,total);assert.equal(r.hot,hot);assert.equal(r.ice,ice);assert.equal(r.scaled,false);assert(r.source.name);run('renderBrew()');const copy=run('recipeText()');assert(copy.includes(r.source.name));assert(!copy.includes('https://'));assert(!/undefined|NaN/.test(copy));if(ice){assert(copy.includes('215 g'));assert(copy.includes('150 g'));assert(!copy.includes('365 g water'));}checks++;
  const bounds=run('config[method]');for(let n=bounds.min;n<=bounds.max;n++){run(`dose=${n}`);const p=run('recipe()');assert(Number.isInteger(p.total)&&p.total>0);assert.equal(p.total,p.hot+p.ice);assert.equal(p.scaled,n!==p.baseDose);run('renderBrew()');assert(!/NaN|undefined/.test(el('#metrics').innerHTML));if(p.scaled)assert(!el('#metrics').innerHTML.includes(p.time[language==='ar'?0:1]));checks++;}
  }
- run('translate()');for(const f of ['all','ET','CO','CR']){run(`filter='${f}';renderCollection()`);const html=el('#coffeeGrid').innerHTML;assert.equal((html.match(/class="coffee-card"/g)||[]).length,f==='all'?6:f==='ET'?4:1);assert.equal((html.match(/class="flavour-photo"/g)||[]).length,f==='all'?6:f==='ET'?4:1);assert(!/mogiana|drugar/i.test(html));if(f==='CR')assert(html.includes('Brunca'));checks++;}
+ run('translate()');for(const [f,expected] of Object.entries({all:8,ET:5,CO:1,CR:1,UG:1})){run(`filter='${f}';renderCollection()`);const html=el('#coffeeGrid').innerHTML;assert.equal((html.match(/class="coffee-card"/g)||[]).length,expected);assert.equal((html.match(/class="flavour-photo"/g)||[]).length,expected);assert(!/mogiana|drugar/i.test(html));if(f==='CR')assert(html.includes('Brunca'));checks++;}
  for(const a of ['floral','balanced','rich','curious'])for(const b of ['filter','espresso','press','new'])for(const c of ['black','milk','iced','both']){run(`quizStep=3;answers=['${a}','${b}','${c}'];renderQuiz()`);assert(el('#quiz').innerHTML.includes('id="copyPreferences"'));assert(run('preferenceMessage').length>20);assert(!el('#quiz').innerHTML.includes('data-detail='));checks++;}
  for(const [id,name,altitude] of [['guji',language==='ar'?'غوجي هامبيلا':'Goji Hambela','1,900–2,150 m'],['shakisu',language==='ar'?'شاكيسو غوجي':'Shakiso Guji','1,950–2,100 m']]){
   run(`showDetail('${id}')`);const detail=el('#coffeeDetail').innerHTML;
   assert(detail.includes(name)&&detail.includes(altitude)&&detail.includes(language==='ar'?'مجففة':'Natural'));
   assert(detail.includes('flavour-photo'));checks++;
+ }
+ for(const id of ['simba','sheba']){
+  run(`showDetail('${id}')`);const asset=`assets/flavour-${id}.webp`;
+  assert(el('#coffeeDetail').innerHTML.includes(asset));assert(fs.existsSync(__dirname+'/../'+asset));checks++;
  }
  run("showDetail('excelso')");assert(el('#coffeeDetail').innerHTML.includes('1,600–1,900 m'));assert(el('#coffeeDetail').innerHTML.includes(language==='ar'?'قصب السكر':'Sugarcane'));checks++;
  run("showDetail('bombe')");assert(!el('#coffeeDetail').innerHTML.includes('undefined'));assert(el('#coffeeDetail').innerHTML.includes('flavour-bombe.webp'));assert(el('#coffeeDetail').innerHTML.includes('Kometa · Ayla Bombe'));run("showDetail('la-guaca')");assert(el('#coffeeDetail').innerHTML.includes('88 Graines'));checks+=2;
