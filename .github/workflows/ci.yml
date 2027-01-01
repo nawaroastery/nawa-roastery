@@ -1,0 +1,25 @@
+name: Website Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check script.js syntax
+        run: node --check script.js
+
+      - name: Run site audit tests
+        run: node tests/audit.cjs
