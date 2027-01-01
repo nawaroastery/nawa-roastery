@@ -25,5 +25,20 @@ for(const language of ['ar','en']){
  run("showDetail('bombe')");assert(!el('#coffeeDetail').innerHTML.includes('undefined'));assert(el('#coffeeDetail').innerHTML.includes('flavour-bombe.webp'));assert(el('#coffeeDetail').innerHTML.includes('Kometa · Ayla Bombe'));run("showDetail('la-guaca')");assert(el('#coffeeDetail').innerHTML.includes('88 Graines'));checks+=2;
  run("cart=[{id:'guji',qty:2,grind:'filter'},{id:'la-guaca',qty:1,grind:'whole'}];renderCart()");const msg=run('orderEnquiry()');assert(msg.includes('× 2'));assert(msg.includes('× 1'));assert.equal(el('#cartCount').textContent,3);checks++;
 }
-const html=fs.readFileSync(__dirname+'/../index.html','utf8');const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length);for(const m of html.matchAll(/href="#([^"]+)"/g))assert(ids.includes(m[1]));for(const m of html.matchAll(/(?:src|href)="((?:assets\/|style\.css|script\.js)[^"]*)"/g))assert(fs.existsSync(__dirname+'/../'+m[1].split('?')[0]));assert(!/\bSAMRAA?\b|سمراء/.test(html));assert(html.includes("<title>Nawa roastery</title>"));assert(!/<a[^>]+href="https?:/.test(html));assert(!/https?:/.test(src));
+const html=fs.readFileSync(__dirname+'/../index.html','utf8');
+const css=fs.readFileSync(__dirname+'/../style.css','utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+assert.equal(new Set(ids).size,ids.length);
+for(const m of html.matchAll(/href="#([^"]+)"/g))assert(ids.includes(m[1]));
+for(const m of html.matchAll(/(?:src|href)="((?:assets\/|style\.css|script\.js)[^"]*)"/g))assert(fs.existsSync(__dirname+'/../'+m[1].split('?')[0]));
+assert(!/samra|سمراء/i.test(html+css+src),'Legacy SAMRA reference found');
+assert(html.includes("<title>Nawa roastery</title>"));
+assert(html.includes('instagram.com/nawa_roastery/'),'Missing @nawa_roastery Instagram link');
+assert(!html.includes('roastery.ksa'),'Legacy @roastery.ksa handle still present');
+assert(css.includes('[data-origin="UG"]'),'Missing Uganda origin accent style');
+assert(/hero-bloom\.webp"\s+alt="[^"]+/.test(html),'hero-bloom.webp must have non-empty initial alt');
+const allowedExternal=/^https:\/\/(?:wa\.me\/966599721275|www\.instagram\.com\/nawa_roastery\/)/;
+for(const m of html.matchAll(/<a\b[^>]*href="(https?:[^"]+)"[^>]*>/g)){assert(allowedExternal.test(m[1]),'Unexpected external link: '+m[1]);assert(m[0].includes('rel="noopener noreferrer"'),'External link missing noopener noreferrer: '+m[0]);}
+for(const m of src.matchAll(/https?:\/\/[^`'"\s]+/g))assert(m[0].startsWith('https://wa.me/'),'Unexpected external URL in script.js: '+m[0]);
+for(const file of fs.readdirSync(__dirname+'/../assets'))assert((html+css+src).includes('assets/'+file),'Orphaned asset: '+file);
 console.log(`PASS: ${checks} bilingual recipe, scaling, copy, source-link, catalogue, finder and order checks; unique IDs, anchors, asset files and brand spelling.`);
